@@ -1,7 +1,9 @@
 package webrunner.entity;
 
+import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.Stroke;
 import java.util.List;
 
 import webrunner.core.Constants;
@@ -10,11 +12,16 @@ public class Player extends GameObject {
 
     private static final Color SUIT_RED = new Color(210, 30, 45);
     private static final Color SUIT_BLUE = new Color(30, 70, 190);
+    private static final Color DARK_BLUE = new Color(20, 45, 130);
+    private static final Color ARM_RED = new Color(150, 15, 30);
+    private static final double WEB_ARM_ANGLE = Math.PI - 0.5;
 
     private double velocityY;
     private PlayerState state;
     private boolean crashed;
     private int stepTimer;
+    private LampPost webTarget;
+    private LampPost zipLamp;
 
     public Player() {
         super(Constants.PLAYER_X, 0, Constants.PLAYER_WIDTH, Constants.PLAYER_HEIGHT);
@@ -26,13 +33,32 @@ public class Player extends GameObject {
         velocityY = 0;
         state = PlayerState.RUNNING;
         crashed = false;
+        webTarget = null;
+        zipLamp = null;
+    }
+
+    public void setWebTarget(LampPost lampPost) {
+        webTarget = lampPost;
     }
 
     public void jump() {
-        if (state == PlayerState.RUNNING) {
+        if (webTarget != null && state != PlayerState.ZIPPING) {
+            shootWeb();
+        } else if (state == PlayerState.RUNNING) {
             velocityY = -Constants.JUMP_SPEED;
             state = PlayerState.JUMPING;
         }
+    }
+
+    private void shootWeb() {
+        standUp();
+        zipLamp = webTarget;
+        Building landing = zipLamp.getLandingBuilding();
+
+        double frames = (landing.getX() + 30 - getX()) / (double) Constants.SPEED;
+        double drop = (landing.getY() - getHeight()) - getY();
+        velocityY = Math.min(drop / frames - Constants.WEB_GRAVITY * frames / 2, -3);
+        state = PlayerState.ZIPPING;
     }
 
     public void duck() {
@@ -53,7 +79,11 @@ public class Player extends GameObject {
 
     @Override
     public void update() {
-        velocityY += Constants.GRAVITY;
+        if (state == PlayerState.ZIPPING) {
+            velocityY += Constants.WEB_GRAVITY;
+        } else {
+            velocityY += Constants.GRAVITY;
+        }
         setY((int) (getY() + velocityY));
         stepTimer++;
     }
@@ -77,8 +107,9 @@ public class Player extends GameObject {
             }
         }
 
-        if (onGround && state == PlayerState.JUMPING) {
+        if (onGround && (state == PlayerState.JUMPING || state == PlayerState.ZIPPING)) {
             state = PlayerState.RUNNING;
+            zipLamp = null;
         } else if (!onGround && state == PlayerState.RUNNING) {
             state = PlayerState.JUMPING;
         }
@@ -103,33 +134,95 @@ public class Player extends GameObject {
 
     @Override
     public void draw(Graphics2D g) {
+        Stroke oldStroke = g.getStroke();
+
+        if (state == PlayerState.ZIPPING) {
+            drawWeb(g);
+        }
+
+        g.setStroke(new BasicStroke(5, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        if (state == PlayerState.DUCKING) {
+            drawDucking(g);
+        } else {
+            drawStanding(g);
+        }
+
+        g.setStroke(oldStroke);
+    }
+
+    private void drawWeb(Graphics2D g) {
+        int handX = getX() + 16 + (int) (Math.sin(WEB_ARM_ANGLE) * 15);
+        int handY = getY() + 19 + (int) (Math.cos(WEB_ARM_ANGLE) * 15);
+        g.setColor(Color.WHITE);
+        g.setStroke(new BasicStroke(2));
+        g.drawLine(handX, handY, zipLamp.getAnchorX(), zipLamp.getAnchorY());
+    }
+
+    private void drawStanding(Graphics2D g) {
         int x = getX();
         int y = getY();
 
-        if (state == PlayerState.DUCKING) {
-            g.setColor(SUIT_BLUE);
-            g.fillRect(x, y + 20, 30, 10);
-            g.setColor(SUIT_RED);
-            g.fillRect(x, y + 8, 24, 14);
-            g.fillOval(x + 14, y, 18, 18);
-            g.setColor(Color.WHITE);
-            g.fillOval(x + 22, y + 5, 6, 4);
-            return;
+        double swing;
+        if (state == PlayerState.RUNNING) {
+            swing = Math.sin(stepTimer * 0.3) * 0.7;
+        } else {
+            swing = 0.6;
         }
 
-        int legShift = 0;
-        if (state == PlayerState.RUNNING && (stepTimer / 6) % 2 == 0) {
-            legShift = 4;
+        double frontArm = -swing * 1.5;
+        if (state == PlayerState.ZIPPING) {
+            frontArm = WEB_ARM_ANGLE;
         }
+
+        int hipX = x + 14;
+        int hipY = y + 33;
+        int shoulderX = x + 16;
+        int shoulderY = y + 19;
+
+        g.setColor(DARK_BLUE);
+        drawLimb(g, hipX, hipY, -swing, 17);
+        g.setColor(ARM_RED);
+        drawLimb(g, shoulderX, shoulderY, swing * 1.5, 15);
+
+        g.setColor(SUIT_RED);
+        g.fillRoundRect(x + 8, y + 15, 14, 21, 8, 8);
+        g.setColor(SUIT_BLUE);
+        g.fillRect(x + 8, y + 30, 14, 6);
 
         g.setColor(SUIT_BLUE);
-        g.fillRect(x + 5 + legShift, y + 34, 8, 16);
-        g.fillRect(x + 17 - legShift, y + 34, 8, 16);
+        drawLimb(g, hipX, hipY, swing, 17);
+        g.setColor(ARM_RED);
+        drawLimb(g, shoulderX, shoulderY, frontArm, 15);
+
+        drawHead(g, x + 8, y);
+    }
+
+    private void drawDucking(Graphics2D g) {
+        int x = getX();
+        int y = getY();
+
+        g.setColor(SUIT_BLUE);
+        drawLimb(g, x + 6, y + 20, 0.9, 12);
+        drawLimb(g, x + 12, y + 20, -0.4, 10);
+
         g.setColor(SUIT_RED);
-        g.fillRect(x + 4, y + 16, 22, 20);
-        g.fillOval(x + 6, y, 18, 18);
+        g.fillRoundRect(x, y + 9, 24, 14, 8, 8);
+        g.setColor(ARM_RED);
+        drawLimb(g, x + 18, y + 16, 1.4, 12);
+
+        drawHead(g, x + 13, y - 2);
+    }
+
+    private void drawHead(Graphics2D g, int headX, int headY) {
+        g.setColor(SUIT_RED);
+        g.fillOval(headX, headY, 17, 17);
         g.setColor(Color.WHITE);
-        g.fillOval(x + 9, y + 6, 5, 4);
-        g.fillOval(x + 16, y + 6, 5, 4);
+        g.fillOval(headX + 9, headY + 4, 7, 6);
+    }
+
+    private void drawLimb(Graphics2D g, int startX, int startY, double angle, int length) {
+        int endX = startX + (int) (Math.sin(angle) * length);
+        int endY = startY + (int) (Math.cos(angle) * length);
+        g.drawLine(startX, startY, endX, endY);
     }
 }
