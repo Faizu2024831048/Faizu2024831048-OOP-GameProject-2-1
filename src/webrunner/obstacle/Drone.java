@@ -9,7 +9,7 @@ public class Drone extends Obstacle {
     private static final Color LIGHT_COLOR = new Color(255, 85, 75);
 
     public Drone(int x, int roofY) {
-        super(x, roofY - 58, 58, 28);
+        super(x, roofY - 64, 58, 28);
     }
 
     @Override
