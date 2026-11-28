@@ -2,6 +2,7 @@ package webrunner.core;
 
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
@@ -14,6 +15,7 @@ import javax.swing.JPanel;
 import javax.swing.Timer;
 
 import webrunner.entity.Building;
+import webrunner.entity.LampPost;
 import webrunner.entity.Player;
 import webrunner.obstacle.Antenna;
 import webrunner.obstacle.Drone;
@@ -33,14 +35,17 @@ public class GamePanel extends JPanel implements ActionListener {
 
     private final ArrayList<Building> buildings = new ArrayList<>();
     private final ArrayList<Obstacle> obstacles = new ArrayList<>();
+    private final ArrayList<LampPost> lampPosts = new ArrayList<>();
     private final Random random = new Random();
     private final Player player = new Player();
+    private final ScoreBoard scoreBoard = new ScoreBoard();
+    private GameState state;
 
     public GamePanel() {
         setPreferredSize(new Dimension(Constants.WIDTH, Constants.HEIGHT));
         setBackground(new Color(12, 18, 45));
         setFocusable(true);
-        addKeyListener(new InputHandler(player));
+        addKeyListener(new InputHandler(player, this));
 
         startGame();
 
@@ -50,15 +55,30 @@ public class GamePanel extends JPanel implements ActionListener {
     private void startGame() {
         buildings.clear();
         obstacles.clear();
+        lampPosts.clear();
         Building first = new Building(0, 700, 150);
         buildings.add(first);
         obstacles.add(new FlowerTub(420, first.getY()));
         player.reset(first.getY());
+        scoreBoard.reset();
+        state = GameState.PLAYING;
+    }
+
+    public void restart() {
+        if (state == GameState.GAME_OVER) {
+            startGame();
+        }
+    }
+
+    public boolean isPlaying() {
+        return state == GameState.PLAYING;
     }
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        update();
+        if (state == GameState.PLAYING) {
+            update();
+        }
         repaint();
     }
 
@@ -69,16 +89,34 @@ public class GamePanel extends JPanel implements ActionListener {
         for (Obstacle obstacle : obstacles) {
             obstacle.update();
         }
+        for (LampPost lampPost : lampPosts) {
+            lampPost.update();
+        }
         buildings.removeIf(b -> b.isOffScreen());
         obstacles.removeIf(obstacle -> obstacle.isOffScreen());
+        lampPosts.removeIf(lampPost -> lampPost.isOffScreen());
         addBuildingIfNeeded();
 
+        player.setWebTarget(findLampPostInRange());
         player.update();
         player.checkBuildings(buildings);
         player.checkObstacles(obstacles);
+        scoreBoard.addDistance(Constants.SPEED);
+
         if (player.isCrashed()) {
-            startGame();
+            state = GameState.GAME_OVER;
+            scoreBoard.updateBest();
         }
+    }
+
+    private LampPost findLampPostInRange() {
+        for (LampPost lampPost : lampPosts) {
+            int distance = lampPost.getAnchorX() - player.getRight();
+            if (distance >= 0 && distance <= Constants.WEB_RANGE) {
+                return lampPost;
+            }
+        }
+        return null;
     }
 
     private void addBuildingIfNeeded() {
@@ -94,9 +132,15 @@ public class GamePanel extends JPanel implements ActionListener {
         }
 
         int gap = 0;
+        boolean bigGap = false;
         int height;
         if (makeGap) {
-            gap = randomBetween(Constants.MIN_GAP, Constants.MAX_GAP);
+            bigGap = random.nextInt(100) < Constants.BIG_GAP_CHANCE;
+            if (bigGap) {
+                gap = randomBetween(Constants.BIG_GAP_MIN, Constants.BIG_GAP_MAX);
+            } else {
+                gap = randomBetween(Constants.SMALL_GAP_MIN, Constants.SMALL_GAP_MAX);
+            }
             int tallest = Math.min(Constants.MAX_BUILDING_HEIGHT, lastHeight + Constants.MAX_STEP_UP);
             height = randomBetween(Constants.MIN_BUILDING_HEIGHT, tallest);
         } else {
@@ -106,15 +150,18 @@ public class GamePanel extends JPanel implements ActionListener {
 
         Building next = new Building(last.getRight() + gap, width, height);
         buildings.add(next);
+        if (bigGap) {
+            lampPosts.add(new LampPost(last.getRight() + gap / 2, next));
+        }
         addObstacle(next);
     }
 
     private void addObstacle(Building building) {
-        if (building.getWidth() < 360 || random.nextInt(100) >= OBSTACLE_CHANCE) {
+        if (building.getWidth() < 480 || random.nextInt(100) >= OBSTACLE_CHANCE) {
             return;
         }
 
-        int x = building.getX() + randomBetween(160, building.getWidth() - 100);
+        int x = building.getX() + randomBetween(220, building.getWidth() - 260);
         switch (random.nextInt(3)) {
             case 0:
                 obstacles.add(new FlowerTub(x, building.getY()));
@@ -146,6 +193,9 @@ public class GamePanel extends JPanel implements ActionListener {
         g2.setColor(new Color(245, 240, 210));
         g2.fillOval(780, 50, 70, 70);
 
+        for (LampPost lampPost : lampPosts) {
+            lampPost.draw(g2);
+        }
         for (Building b : buildings) {
             b.draw(g2);
         }
@@ -153,5 +203,30 @@ public class GamePanel extends JPanel implements ActionListener {
             obstacle.draw(g2);
         }
         player.draw(g2);
+        scoreBoard.draw(g2);
+
+        if (state == GameState.GAME_OVER) {
+            drawGameOver(g2);
+        }
+    }
+
+    private void drawGameOver(Graphics2D g2) {
+        g2.setColor(new Color(0, 0, 0, 160));
+        g2.fillRect(0, 0, Constants.WIDTH, Constants.HEIGHT);
+
+        g2.setColor(new Color(230, 40, 50));
+        g2.setFont(new Font("Arial", Font.BOLD, 72));
+        drawCentered(g2, "GAME OVER", 230);
+
+        g2.setColor(Color.WHITE);
+        g2.setFont(new Font("Arial", Font.BOLD, 26));
+        drawCentered(g2, "Score: " + scoreBoard.getScore(), 290);
+        g2.setFont(new Font("Arial", Font.PLAIN, 20));
+        drawCentered(g2, "Press R to restart", 335);
+    }
+
+    private void drawCentered(Graphics2D g2, String text, int y) {
+        int textWidth = g2.getFontMetrics().stringWidth(text);
+        g2.drawString(text, (Constants.WIDTH - textWidth) / 2, y);
     }
 }

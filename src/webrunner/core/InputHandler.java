@@ -8,14 +8,22 @@ import webrunner.entity.Player;
 public class InputHandler extends KeyAdapter {
 
     private final Player player;
+    private final GamePanel panel;
 
-    public InputHandler(Player player) {
+    public InputHandler(Player player, GamePanel panel) {
         this.player = player;
+        this.panel = panel;
     }
 
     @Override
     public void keyPressed(KeyEvent e) {
         int key = e.getKeyCode();
+        if (key == KeyEvent.VK_R || key == KeyEvent.VK_ENTER) {
+            panel.restart();
+        }
+        if (!panel.isPlaying()) {
+            return;
+        }
         if (key == KeyEvent.VK_SPACE || key == KeyEvent.VK_UP) {
             player.jump();
         } else if (key == KeyEvent.VK_DOWN) {
