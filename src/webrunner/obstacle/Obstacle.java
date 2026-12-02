@@ -1,6 +1,5 @@
 package webrunner.obstacle;
 
-import webrunner.core.Constants;
 import webrunner.entity.GameObject;
 
 public abstract class Obstacle extends GameObject {
@@ -11,6 +10,6 @@ public abstract class Obstacle extends GameObject {
 
     @Override
     public final void update() {
-        setX(getX() - Constants.SPEED);
+        scrollLeft();
     }
 }

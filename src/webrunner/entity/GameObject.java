@@ -2,6 +2,8 @@ package webrunner.entity;
 
 import java.awt.Rectangle;
 
+import webrunner.core.Constants;
+
 /**
  * Base class for every object in the game world (buildings, player, obstacles).
  * It is abstract: you cannot create a plain GameObject, only its subclasses.
@@ -39,6 +41,10 @@ public abstract class GameObject implements Drawable, Updatable {
         return getRight() < 0;
     }
 
+    protected void scrollLeft() {
+        x -= Constants.SPEED;
+    }
+
     public int getX() {
         return x;
     }
@@ -57,10 +63,6 @@ public abstract class GameObject implements Drawable, Updatable {
 
     public int getWidth() {
         return width;
-    }
-
-    public void setWidth(int width) {
-        this.width = width;
     }
 
     public int getHeight() {
