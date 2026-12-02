@@ -18,7 +18,7 @@ public class InputHandler extends KeyAdapter {
     @Override
     public void keyPressed(KeyEvent e) {
         int key = e.getKeyCode();
-        if (key == KeyEvent.VK_R || key == KeyEvent.VK_ENTER) {
+        if (key == KeyEvent.VK_ENTER) {
             panel.restart();
             return;
         }
