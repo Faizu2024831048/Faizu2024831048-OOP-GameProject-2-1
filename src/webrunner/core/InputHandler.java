@@ -20,6 +20,7 @@ public class InputHandler extends KeyAdapter {
         int key = e.getKeyCode();
         if (key == KeyEvent.VK_R || key == KeyEvent.VK_ENTER) {
             panel.restart();
+            return;
         }
         if (!panel.isPlaying()) {
             return;

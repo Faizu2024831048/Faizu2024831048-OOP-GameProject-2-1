@@ -28,11 +28,13 @@ public class Player extends GameObject {
     }
 
     public void reset(int groundY) {
+        setX(Constants.PLAYER_X);
         setHeight(Constants.PLAYER_HEIGHT);
         setY(groundY - Constants.PLAYER_HEIGHT);
         velocityY = 0;
         state = PlayerState.RUNNING;
         crashed = false;
+        stepTimer = 0;
         webTarget = null;
         zipLamp = null;
     }
