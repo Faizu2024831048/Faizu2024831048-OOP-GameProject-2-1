@@ -9,6 +9,7 @@ public class LampPost extends GameObject {
 
     private static final Color POLE_COLOR = new Color(70, 75, 90);
     private static final Color LIGHT_COLOR = new Color(255, 225, 130);
+    private static final Color GLOW_COLOR = new Color(255, 200, 90, 90);
 
     private final Building landingBuilding;
 
@@ -19,7 +20,7 @@ public class LampPost extends GameObject {
 
     @Override
     public void update() {
-        setX(getX() - Constants.SPEED);
+        scrollLeft();
     }
 
     public int getAnchorX() {
@@ -44,7 +45,7 @@ public class LampPost extends GameObject {
         g.fillRect(x - 26, y, 30, 5);
         g.fillRect(x - 30, y + 3, 14, 8);
 
-        g.setColor(new Color(255, 200, 90, 90));
+        g.setColor(GLOW_COLOR);
         g.fillOval(x - 35, y + 5, 24, 18);
         g.setColor(LIGHT_COLOR);
         g.fillOval(x - 29, y + 9, 12, 9);

@@ -26,6 +26,14 @@ public class GamePanel extends JPanel implements ActionListener {
 
     private static final int OBSTACLE_CHANCE = 65;
 
+    private static final Color SKY_COLOR = new Color(12, 18, 45);
+    private static final Color MOON_COLOR = new Color(245, 240, 210);
+    private static final Color SHADE_COLOR = new Color(0, 0, 0, 160);
+    private static final Color GAME_OVER_COLOR = new Color(230, 40, 50);
+    private static final Font TITLE_FONT = new Font("Arial", Font.BOLD, 72);
+    private static final Font SCORE_FONT = new Font("Arial", Font.BOLD, 26);
+    private static final Font HINT_FONT = new Font("Arial", Font.PLAIN, 20);
+
     private static final int[][] STARS = {
         {60, 40}, {150, 110}, {230, 60}, {320, 150}, {410, 30},
         {480, 120}, {560, 70}, {640, 160}, {720, 50}, {870, 140},
@@ -43,7 +51,7 @@ public class GamePanel extends JPanel implements ActionListener {
 
     public GamePanel() {
         setPreferredSize(new Dimension(Constants.WIDTH, Constants.HEIGHT));
-        setBackground(new Color(12, 18, 45));
+        setBackground(SKY_COLOR);
         setFocusable(true);
         addKeyListener(new InputHandler(player, this));
 
@@ -190,7 +198,7 @@ public class GamePanel extends JPanel implements ActionListener {
             g2.fillOval(star[0], star[1], 3, 3);
         }
 
-        g2.setColor(new Color(245, 240, 210));
+        g2.setColor(MOON_COLOR);
         g2.fillOval(780, 50, 70, 70);
 
         for (LampPost lampPost : lampPosts) {
@@ -211,17 +219,17 @@ public class GamePanel extends JPanel implements ActionListener {
     }
 
     private void drawGameOver(Graphics2D g2) {
-        g2.setColor(new Color(0, 0, 0, 160));
+        g2.setColor(SHADE_COLOR);
         g2.fillRect(0, 0, Constants.WIDTH, Constants.HEIGHT);
 
-        g2.setColor(new Color(230, 40, 50));
-        g2.setFont(new Font("Arial", Font.BOLD, 72));
+        g2.setColor(GAME_OVER_COLOR);
+        g2.setFont(TITLE_FONT);
         drawCentered(g2, "GAME OVER", 230);
 
         g2.setColor(Color.WHITE);
-        g2.setFont(new Font("Arial", Font.BOLD, 26));
+        g2.setFont(SCORE_FONT);
         drawCentered(g2, "Score: " + scoreBoard.getScore(), 290);
-        g2.setFont(new Font("Arial", Font.PLAIN, 20));
+        g2.setFont(HINT_FONT);
         drawCentered(g2, "Press Enter to restart", 335);
     }
 

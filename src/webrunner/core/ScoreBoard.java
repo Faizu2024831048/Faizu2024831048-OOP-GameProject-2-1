@@ -6,6 +6,10 @@ import java.awt.Graphics2D;
 
 public class ScoreBoard {
 
+    private static final Color BOX_COLOR = new Color(0, 0, 0, 140);
+    private static final Font SCORE_FONT = new Font("Arial", Font.BOLD, 20);
+    private static final Font BEST_FONT = new Font("Arial", Font.PLAIN, 15);
+
     private int distance;
     private int best;
 
@@ -26,13 +30,13 @@ public class ScoreBoard {
     }
 
     public void draw(Graphics2D g) {
-        g.setColor(new Color(0, 0, 0, 140));
+        g.setColor(BOX_COLOR);
         g.fillRoundRect(14, 14, 170, 58, 12, 12);
 
         g.setColor(Color.WHITE);
-        g.setFont(new Font("Arial", Font.BOLD, 20));
+        g.setFont(SCORE_FONT);
         g.drawString("Score: " + getScore(), 26, 39);
-        g.setFont(new Font("Arial", Font.PLAIN, 15));
+        g.setFont(BEST_FONT);
         g.drawString("Best: " + best, 26, 61);
     }
 }

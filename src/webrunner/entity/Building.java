@@ -21,7 +21,7 @@ public class Building extends GameObject {
     /** Moves the building left. */
     @Override
     public void update() {
-        setX(getX() - Constants.SPEED);
+        scrollLeft();
     }
 
     /** Draws the wall and a grid of lit windows. */
