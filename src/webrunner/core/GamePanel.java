@@ -65,9 +65,9 @@ public class GamePanel extends JPanel implements ActionListener {
     }
 
     public void restart() {
-        if (state == GameState.GAME_OVER) {
-            startGame();
-        }
+        startGame();
+        requestFocusInWindow();
+        repaint();
     }
 
     public boolean isPlaying() {
@@ -222,7 +222,7 @@ public class GamePanel extends JPanel implements ActionListener {
         g2.setFont(new Font("Arial", Font.BOLD, 26));
         drawCentered(g2, "Score: " + scoreBoard.getScore(), 290);
         g2.setFont(new Font("Arial", Font.PLAIN, 20));
-        drawCentered(g2, "Press R to restart", 335);
+        drawCentered(g2, "Press Enter to restart", 335);
     }
 
     private void drawCentered(Graphics2D g2, String text, int y) {
