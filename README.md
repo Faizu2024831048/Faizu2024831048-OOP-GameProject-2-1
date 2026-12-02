@@ -13,7 +13,7 @@ Your score is the distance you run.
 |-------|--------------------------------|
 | Space | Jump                           |
 | Down  | Duck (hold)                    |
-| W     | Web-zip (near a lamppost)      |
+| W / Up | Web-zip (near a lamppost)     |
 
 ## How to run
 

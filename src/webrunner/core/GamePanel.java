@@ -45,7 +45,8 @@ public class GamePanel extends JPanel implements ActionListener {
     private final ArrayList<Obstacle> obstacles = new ArrayList<>();
     private final ArrayList<LampPost> lampPosts = new ArrayList<>();
     private final Random random = new Random();
-    private final Player player = new Player();
+    private final SoundManager sounds = new SoundManager();
+    private final Player player = new Player(sounds);
     private final ScoreBoard scoreBoard = new ScoreBoard();
     private GameState state;
 
@@ -53,7 +54,7 @@ public class GamePanel extends JPanel implements ActionListener {
         setPreferredSize(new Dimension(Constants.WIDTH, Constants.HEIGHT));
         setBackground(SKY_COLOR);
         setFocusable(true);
-        addKeyListener(new InputHandler(player, this));
+        addKeyListener(new InputHandler(player, this, sounds));
 
         startGame();
 
@@ -74,6 +75,7 @@ public class GamePanel extends JPanel implements ActionListener {
 
     public void restart() {
         startGame();
+        sounds.play(SoundManager.Effect.RESTART);
         requestFocusInWindow();
         repaint();
     }
@@ -114,6 +116,7 @@ public class GamePanel extends JPanel implements ActionListener {
         if (player.isCrashed()) {
             state = GameState.GAME_OVER;
             scoreBoard.updateBest();
+            sounds.play(SoundManager.Effect.CRASH);
         }
     }
 
