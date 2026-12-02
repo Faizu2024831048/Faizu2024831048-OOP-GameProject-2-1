@@ -7,6 +7,7 @@ import java.awt.Stroke;
 import java.util.List;
 
 import webrunner.core.Constants;
+import webrunner.core.SoundManager;
 
 public class Player extends GameObject {
 
@@ -22,9 +23,15 @@ public class Player extends GameObject {
     private int stepTimer;
     private LampPost webTarget;
     private LampPost zipLamp;
+    private final SoundManager sounds;
 
     public Player() {
+        this(new SoundManager());
+    }
+
+    public Player(SoundManager sounds) {
         super(Constants.PLAYER_X, 0, Constants.PLAYER_WIDTH, Constants.PLAYER_HEIGHT);
+        this.sounds = sounds;
     }
 
     public void reset(int groundY) {
@@ -49,6 +56,7 @@ public class Player extends GameObject {
         } else if (state == PlayerState.RUNNING) {
             velocityY = -Constants.JUMP_SPEED;
             state = PlayerState.JUMPING;
+            sounds.play(SoundManager.Effect.JUMP);
         }
     }
 
@@ -61,6 +69,7 @@ public class Player extends GameObject {
         double drop = (landing.getY() - getHeight()) - getY();
         velocityY = Math.min(drop / frames - Constants.WEB_GRAVITY * frames / 2, -3);
         state = PlayerState.ZIPPING;
+        sounds.play(SoundManager.Effect.WEB);
     }
 
     public void duck() {
