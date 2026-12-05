@@ -9,12 +9,10 @@ public class InputHandler extends KeyAdapter {
 
     private final Player player;
     private final GamePanel panel;
-    private final SoundManager sounds;
 
-    public InputHandler(Player player, GamePanel panel, SoundManager sounds) {
+    public InputHandler(Player player, GamePanel panel) {
         this.player = player;
         this.panel = panel;
-        this.sounds = sounds;
     }
 
     @Override
@@ -31,7 +29,6 @@ public class InputHandler extends KeyAdapter {
             player.jump();
         } else if (key == KeyEvent.VK_DOWN) {
             player.duck();
-            sounds.play(SoundManager.Effect.DUCK);
         }
     }
 

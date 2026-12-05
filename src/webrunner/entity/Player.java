@@ -8,6 +8,7 @@ import java.util.List;
 
 import webrunner.core.Constants;
 import webrunner.core.SoundManager;
+import webrunner.obstacle.Obstacle;
 
 public class Player extends GameObject {
 
@@ -24,10 +25,6 @@ public class Player extends GameObject {
     private LampPost webTarget;
     private LampPost zipLamp;
     private final SoundManager sounds;
-
-    public Player() {
-        this(new SoundManager());
-    }
 
     public Player(SoundManager sounds) {
         super(Constants.PLAYER_X, 0, Constants.PLAYER_WIDTH, Constants.PLAYER_HEIGHT);
@@ -56,20 +53,32 @@ public class Player extends GameObject {
         } else if (state == PlayerState.RUNNING) {
             velocityY = -Constants.JUMP_SPEED;
             state = PlayerState.JUMPING;
-            sounds.play(SoundManager.Effect.JUMP);
+            sounds.playJump();
         }
     }
 
+    /**
+     * Swings the player across the gap to the next building's roof.
+     * We work out how many frames the swing takes, then pick a starting
+     * upward speed so that WEB_GRAVITY brings the player down onto the roof.
+     */
     private void shootWeb() {
         standUp();
         zipLamp = webTarget;
         Building landing = zipLamp.getLandingBuilding();
 
-        double frames = (landing.getX() + 30 - getX()) / (double) Constants.SPEED;
-        double drop = (landing.getY() - getHeight()) - getY();
-        velocityY = Math.min(drop / frames - Constants.WEB_GRAVITY * frames / 2, -3);
+        // How long the swing lasts: the distance to just past the roof edge, divided by the scroll speed.
+        double framesToLand = (landing.getX() + 30 - getX()) / (double) Constants.SPEED;
+        // How far down (+) or up (-) the player's feet must move to reach the roof.
+        double heightChange = (landing.getY() - getHeight()) - getY();
+
+        // Physics: distance = speed * time + gravity * time * time / 2, solved for speed.
+        double startSpeed = heightChange / framesToLand - Constants.WEB_GRAVITY * framesToLand / 2;
+        // Always start the swing going up a little (-3) so it looks like a swing.
+        velocityY = Math.min(startSpeed, -3);
+
         state = PlayerState.ZIPPING;
-        sounds.play(SoundManager.Effect.WEB);
+        sounds.playWeb();
     }
 
     public void duck() {
@@ -77,6 +86,7 @@ public class Player extends GameObject {
             state = PlayerState.DUCKING;
             setY(getY() + Constants.PLAYER_HEIGHT - Constants.PLAYER_DUCK_HEIGHT);
             setHeight(Constants.PLAYER_DUCK_HEIGHT);
+            sounds.playDuck();
         }
     }
 
@@ -103,17 +113,24 @@ public class Player extends GameObject {
         boolean onGround = false;
 
         for (Building b : buildings) {
-            boolean aboveIt = getRight() > b.getX() && getX() < b.getRight();
-            if (!aboveIt) {
+            boolean isOverBuilding = getRight() > b.getX() && getX() < b.getRight();
+            if (!isOverBuilding) {
                 continue;
             }
 
-            int previousBottom = (int) (getBottom() - velocityY);
-            if (velocityY >= 0 && getBottom() >= b.getY() && previousBottom <= b.getY() + 1) {
-                setY(b.getY() - getHeight());
+            int roofY = b.getY();
+            boolean isFalling = velocityY >= 0;
+            boolean feetReachedRoof = getBottom() >= roofY;
+            int feetLastFrame = (int) (getBottom() - velocityY);
+            boolean wasAboveRoof = feetLastFrame <= roofY + 1;
+
+            if (isFalling && feetReachedRoof && wasAboveRoof) {
+                // Land on the roof.
+                setY(roofY - getHeight());
                 velocityY = 0;
                 onGround = true;
-            } else if (getBottom() > b.getY() + 10) {
+            } else if (getBottom() > roofY + 10) {
+                // The player is well below the roof, so they ran into the wall.
                 crashed = true;
             }
         }
@@ -130,8 +147,8 @@ public class Player extends GameObject {
         }
     }
 
-    public void checkObstacles(List<? extends GameObject> obstacles) {
-        for (GameObject obstacle : obstacles) {
+    public void checkObstacles(List<Obstacle> obstacles) {
+        for (Obstacle obstacle : obstacles) {
             if (getBounds().intersects(obstacle.getBounds())) {
                 crashed = true;
                 return;
@@ -162,8 +179,9 @@ public class Player extends GameObject {
     }
 
     private void drawWeb(Graphics2D g) {
-        int handX = getX() + 16 + (int) (Math.sin(WEB_ARM_ANGLE) * 15);
-        int handY = getY() + 19 + (int) (Math.cos(WEB_ARM_ANGLE) * 15);
+        // Where the raised hand is while swinging (the end of the arm drawn with WEB_ARM_ANGLE).
+        int handX = getX() + 23;
+        int handY = getY() + 6;
         g.setColor(Color.WHITE);
         g.setStroke(new BasicStroke(2));
         g.drawLine(handX, handY, zipLamp.getAnchorX(), zipLamp.getAnchorY());

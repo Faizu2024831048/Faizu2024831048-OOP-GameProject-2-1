@@ -24,6 +24,10 @@ javac -d out (Get-ChildItem -Recurse src -Filter *.java).FullName
 java -cp out webrunner.Main
 ```
 
+Run the game from the `WebRunner` folder (as above, or with `run.bat`), because the
+sound files are loaded from `assets/sounds/`. If they can't be found, the game
+still runs, just without sound.
+
 ## Project structure
 
 ```
@@ -33,6 +37,14 @@ src/webrunner/
   entity/        player, web meter, lamppost, base classes and interfaces
   obstacle/      obstacles and the obstacle spawner
 ```
+
+## Credits
+
+Jump, web and duck sounds: "Oculus Audio Pack 01" by Oculus VR, LLC
+(https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Taken from the GitHub repository
+[facebookincubator/Meta-open-sound](https://github.com/facebookincubator/Meta-open-sound).
+Details in [assets/sounds/CREDITS.md](assets/sounds/CREDITS.md).
 
 ## Team
 

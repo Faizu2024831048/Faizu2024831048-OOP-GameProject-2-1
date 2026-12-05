@@ -54,7 +54,7 @@ public class GamePanel extends JPanel implements ActionListener {
         setPreferredSize(new Dimension(Constants.WIDTH, Constants.HEIGHT));
         setBackground(SKY_COLOR);
         setFocusable(true);
-        addKeyListener(new InputHandler(player, this, sounds));
+        addKeyListener(new InputHandler(player, this));
 
         startGame();
 
@@ -75,7 +75,6 @@ public class GamePanel extends JPanel implements ActionListener {
 
     public void restart() {
         startGame();
-        sounds.play(SoundManager.Effect.RESTART);
         requestFocusInWindow();
         repaint();
     }
@@ -116,7 +115,6 @@ public class GamePanel extends JPanel implements ActionListener {
         if (player.isCrashed()) {
             state = GameState.GAME_OVER;
             scoreBoard.updateBest();
-            sounds.play(SoundManager.Effect.CRASH);
         }
     }
 
@@ -137,24 +135,29 @@ public class GamePanel extends JPanel implements ActionListener {
         }
 
         int lastHeight = last.getHeight();
-        boolean makeGap = random.nextInt(100) < Constants.GAP_CHANCE;
-        if (lastHeight - Constants.MIN_STEP_DOWN < Constants.MIN_BUILDING_HEIGHT) {
-            makeGap = true;
+
+        // With no gap the next roof must be lower, so if the last building is
+        // already short there is no room to step down and we need a gap.
+        boolean canStepDown = lastHeight - Constants.MIN_STEP_DOWN >= Constants.MIN_BUILDING_HEIGHT;
+        boolean hasGap = random.nextInt(100) < Constants.GAP_CHANCE || !canStepDown;
+        boolean bigGap = hasGap && random.nextInt(100) < Constants.BIG_GAP_CHANCE;
+
+        int gap;
+        if (bigGap) {
+            gap = randomBetween(Constants.BIG_GAP_MIN, Constants.BIG_GAP_MAX);
+        } else if (hasGap) {
+            gap = randomBetween(Constants.SMALL_GAP_MIN, Constants.SMALL_GAP_MAX);
+        } else {
+            gap = 0;
         }
 
-        int gap = 0;
-        boolean bigGap = false;
         int height;
-        if (makeGap) {
-            bigGap = random.nextInt(100) < Constants.BIG_GAP_CHANCE;
-            if (bigGap) {
-                gap = randomBetween(Constants.BIG_GAP_MIN, Constants.BIG_GAP_MAX);
-            } else {
-                gap = randomBetween(Constants.SMALL_GAP_MIN, Constants.SMALL_GAP_MAX);
-            }
+        if (hasGap) {
+            // Across a gap the next roof can be a bit higher (the player jumps up to it).
             int tallest = Math.min(Constants.MAX_BUILDING_HEIGHT, lastHeight + Constants.MAX_STEP_UP);
             height = randomBetween(Constants.MIN_BUILDING_HEIGHT, tallest);
         } else {
+            // Right next to the last building the roof must be lower (the player drops down).
             height = randomBetween(Constants.MIN_BUILDING_HEIGHT, lastHeight - Constants.MIN_STEP_DOWN);
         }
         int width = randomBetween(Constants.MIN_BUILDING_WIDTH, Constants.MAX_BUILDING_WIDTH);
