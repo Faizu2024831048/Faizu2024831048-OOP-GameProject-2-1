@@ -21,4 +21,4 @@ Required credit:
 
 Changes: the files were renamed. The audio is unchanged.
 
-These three recordings are the only sounds in the game.
+`background_music.wav` is a looped version of ["Fast fight / battle music"](https://opengameart.org/content/fast-fight-battle-music), by Ville Nousiainen / Xythe / mutkanto, with a loop edit by XCVG Systems from [OpenGameArt.org](https://opengameart.org/content/fast-fight-battle-music-looped). The original is CC0 1.0. This project's copy is slowed to 80% speed, which also lowers the pitch. Credit is optional; the original author suggests crediting Ville Nousiainen and/or linking to https://soundcloud.com/mutkanto.

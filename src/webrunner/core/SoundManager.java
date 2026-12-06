@@ -6,10 +6,7 @@ import javax.sound.sampled.AudioInputStream;
 import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.Clip;
 
-/**
- * Plays the recorded sound effects in assets/sounds.
- * The recordings come from Oculus Audio Pack 1 (CC BY 4.0), see assets/sounds/CREDITS.md.
- */
+/** Plays game sound effects and background music from assets/sounds. */
 public class SoundManager {
 
     private static final String SOUND_FOLDER = "assets/sounds/";
@@ -17,6 +14,15 @@ public class SoundManager {
     private final Clip jumpSound = loadSound("jump.wav");
     private final Clip webSound = loadSound("web.wav");
     private final Clip duckSound = loadSound("duck.wav");
+    private final Clip backgroundMusic = loadSound("background_music.wav");
+
+    public void playBackgroundMusic() {
+        if (backgroundMusic == null || backgroundMusic.isRunning()) {
+            return;
+        }
+        backgroundMusic.setFramePosition(0);
+        backgroundMusic.loop(Clip.LOOP_CONTINUOUSLY);
+    }
 
     public void playJump() {
         play(jumpSound);
