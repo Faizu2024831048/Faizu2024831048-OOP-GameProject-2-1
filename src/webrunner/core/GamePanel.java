@@ -57,6 +57,7 @@ public class GamePanel extends JPanel implements ActionListener {
         addKeyListener(new InputHandler(player, this));
 
         startGame();
+        sounds.playBackgroundMusic();
 
         new Timer(Constants.FRAME_DELAY, this).start();
     }
