@@ -4,7 +4,7 @@ A 2D side-scrolling endless runner written in Java (Swing), built as an OOP cour
 
 A hero in a red/blue suit runs automatically across city rooftops at night.
 Jump over flower tubs and small gaps, duck under antennas and drones, and use
-your web to zip across wide gaps from lampposts. The game speeds up over time.
+your web to zip across wide gaps from lampposts.
 Your score is the distance you run.
 
 ## Controls
